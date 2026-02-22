@@ -1,0 +1,5 @@
+"""
+API module for {{API_NAME}} common functionality.
+
+This module contains the common API router definitions and endpoint implementations.
+"""

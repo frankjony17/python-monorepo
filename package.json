@@ -1,0 +1,17 @@
+{
+  "name": "python-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TypeSpec API specifications for python-monorepo",
+  "scripts": {
+    "tsp:compile": "tsp compile typespec/",
+    "tsp:watch": "tsp compile typespec/ --watch",
+    "tsp:format": "tsp format typespec/**/*.tsp"
+  },
+  "devDependencies": {
+    "@typespec/compiler": "^1.7.0",
+    "@typespec/http": "^1.7.0",
+    "@typespec/openapi": "^1.7.0",
+    "@typespec/openapi3": "^1.7.0"
+  }
+}

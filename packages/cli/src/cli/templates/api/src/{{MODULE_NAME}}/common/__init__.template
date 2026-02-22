@@ -1,0 +1,5 @@
+"""
+Common module for {{API_NAME}}.
+
+This module contains common functionality shared across the API.
+"""

@@ -1,0 +1,27 @@
+[project]
+authors = [
+  {name = "Frank Ricardo Ramirez", email = "frankjony17@gmail.com"},
+]
+description = "Standardized HTTP error handling with FastAPI integration, RFC 7807 problem details, OpenTelemetry tracing, and structured logging for consistent error responses across microservices."
+name = "errors"
+readme = "README.md"
+requires-python = ">=3.12"
+version = "0.1.0"
+
+dependencies = [
+  "decorators",
+  "fastapi>=0.115.14",
+  "loguru>=0.7.3",
+  "opentelemetry-api>=1.34.1",
+  "pydantic>=2.11.7",
+]
+
+[project.optional-dependencies]
+lint = [
+  "ty>=0.0.1a13",
+  "ruff>=0.12.2",
+]
+
+[build-system]
+build-backend = "hatchling.build"
+requires = ["hatchling"]

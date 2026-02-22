@@ -1,0 +1,29 @@
+[project]
+name = "{{API_NAME}}"
+version = "0.1.0"
+description = "{{API_DESCRIPTION}}"
+authors = [
+  { name = "Frank Ricardo Ramirez", email = "frankjony17@gmail.com" },
+]
+dynamic = ["readme"]
+
+requires-python = ">=3.12.3"
+dependencies = [
+  "common-api",
+  "common-schemas",
+  "config",
+  "errors",
+]
+
+# Dependency Groups ----------------------------------------------------------------------------------
+
+[dependency-groups]
+dev = [
+  "asgi-lifespan>=2.1.0",
+  "pre-commit>=4.2.0"
+]
+lint = ["ty>=0.0.1a13", "ruff>=0.12.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

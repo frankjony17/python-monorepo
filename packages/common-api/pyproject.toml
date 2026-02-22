@@ -1,0 +1,23 @@
+[project]
+name = "common-api"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Frank Ricardo Ramirez", email = "frankjony17@gmail.com" }
+]
+
+requires-python = ">=3.12"
+
+dependencies = [
+  "fastapi>=0.115.14",
+  "errors",
+  "pydantic>=2.11.7",
+  "common-schemas",
+  "decorators",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+

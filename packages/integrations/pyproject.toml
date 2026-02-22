@@ -1,0 +1,23 @@
+[project]
+name = "integrations"
+version = "0.1.0"
+description = "Factory-based API client library for standardized communication between microservices with HTTP adapters and type-safe interfaces."
+readme = "README.md"
+authors = [
+    { name = "Frank Ricardo Ramirez", email = "frankjony17@gmail.com" }
+]
+
+requires-python = ">=3.12"
+
+dependencies = [
+    "config",
+    "http-client",
+    "common-schemas",
+    "pydantic>=2.11.7",
+    "errors",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+

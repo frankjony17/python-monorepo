@@ -1,0 +1,15 @@
+"""
+{{MODULE_NAME}} API module.
+
+This module provides the {{MODULE_NAME}} API functionality.
+"""
+
+from {{MODULE_NAME}}.config import api_config
+
+__version__ = api_config.config.app.version
+
+from database.base.base_model import BaseOrmModel
+
+{{MODULE_NAME}}_metadata = BaseOrmModel.metadata
+
+__all__ = ["{{MODULE_NAME}}_metadata"]

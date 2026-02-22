@@ -1,0 +1,37 @@
+from config.base import bind_env_to_project
+
+# Bind once so all packages read {{API_NAME}}/.env
+# Must be first import to guarantee that the env vars are bound before any other imports
+bind_env_to_project(__file__)
+
+from functools import lru_cache  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from config.settings import Settings, get_settings  # noqa: E402
+from database.config import PostgresDatabaseSettings, db_settings  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
+
+
+class AppSettings(BaseModel):
+  """Application Settings"""
+
+  postgres_url: str
+  root_path: Path = Path(__file__).parent.parent.parent
+  contact: dict[str, str] = Field(default_factory=dict, validation_alias="APP_CONTACT", validate_default=True)
+  data_dir: Path = root_path / "data"
+  api_v1_str: str = "/api/v1"
+
+
+class ApiConfig(BaseModel):
+  # Use a default factory to ensure the settings are re-read on each request
+  config: Settings = Field(default_factory=get_settings)
+  app: AppSettings = AppSettings(postgres_url=db_settings.postgres.url)
+  postgres: PostgresDatabaseSettings = db_settings.postgres
+
+
+@lru_cache(maxsize=None)
+def get_api_config() -> ApiConfig:
+  return ApiConfig()
+
+
+api_config: ApiConfig = get_api_config()

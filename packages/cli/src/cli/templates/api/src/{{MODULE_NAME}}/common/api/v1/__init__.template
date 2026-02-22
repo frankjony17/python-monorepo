@@ -1,0 +1,5 @@
+"""
+API v1 module for {{API_NAME}} common functionality.
+
+This module contains the v1 API endpoint implementations for common functionality.
+"""

@@ -1,0 +1,193 @@
+[project]
+name = "python-monorepo"
+version = "0.1.0"
+description = "Python monorepo with FastAPI microservices, background jobs, and shared packages for distributed API development"
+
+authors = [
+  { name = "Frank Ricardo Ramirez", email = "frankjony17@gmail.com", organization = "frankcompany" }
+]
+contact = { name = "frankcompany Team", email = "frankjony17@gmail.com" }
+
+dynamic = ["readme"]
+
+requires-python = ">=3.12"
+
+dependencies = [
+  "email-validator>=2.2.0",
+  "fastapi>=0.116.1",
+  "greenlet>=3.2.3",
+  "loguru>=0.7.3",
+  "opentelemetry-api>=1.35.0",
+  "opentelemetry-exporter-otlp>=1.35.0",
+  "opentelemetry-instrumentation-fastapi>=0.56b0",
+  "opentelemetry-instrumentation-httpx>=0.56b0",
+  "opentelemetry-instrumentation-logging>=0.56b0",
+  "opentelemetry-instrumentation-sqlalchemy>=0.56b0",
+  "opentelemetry-sdk>=1.35.0",
+  "orjson>=3.11.0",
+  "prometheus-fastapi-instrumentator>=7.1.0",
+  "pydantic>=2.11.7",
+  "pydantic-extra-types>=2.10.5",
+  "pydantic-settings>=2.10.1",
+  "python-dateutil>=2.9.0.post0",
+  "python-multipart>=0.0.20",
+  "pyyaml>=6.0.2",
+  "tomli>=2.2.1",
+  "uuid7>=0.1.0",
+  "yarl>=1.20.1",
+]
+
+# Dependency Groups ----------------------------------------------------------------------------------
+
+[dependency-groups]
+dev = [
+  "asgi-lifespan>=2.1.0",
+  "pre-commit>=4.2.0",
+  "types-python-dateutil>=2.9.0.20250516",
+  "types-pyyaml>=6.0.12.20250516",
+  "uvicorn[standard]>=0.35.0",
+  "pytest>=8.4.1",
+  "pytest-asyncio>=1.0.0",
+  "pytest-cov>=6.2.1",
+  "pytest-httpx>=0.35.0",
+  "mkdocs>=1.6.1",
+  "mkdocs-material>=9.6.15",
+  "datamodel-code-generator>=0.43.1",
+]
+lint = ["ty>=0.0.1a13", "ruff>=0.12.2"]
+
+# Workspace Configuration -----------------------------------------------------------------------------
+
+[tool.uv.workspace]
+members = [
+    "apis/*",
+    "packages/*",
+    "jobs/*",
+]
+
+[tool.uv.sources]
+config = { workspace = true }
+decorators = { workspace = true }
+errors = { workspace = true }
+http-client = { workspace = true }
+integrations = { workspace = true }
+common-api = { workspace = true }
+common-schemas = { workspace = true }
+database = { workspace = true }
+cli = { workspace = true }
+# KEEP-ME: Do not remove this comment. It is used to add new sources automatically.
+
+# Build Configuration --------------------------------------------------------------------------------
+
+[tool.hatch.build.targets.wheel]
+packages = ["apis/*", "jobs/*", "packages/*"]
+
+# Ruff Configuration ---------------------------------------------------------------------------------
+# Ruff: https://docs.astral.sh/ruff/configuration/
+[tool.ruff]
+exclude = [
+  ".git",
+  ".pyenv",
+  ".pytest_cache",
+  ".pytype",
+  ".ruff_cache",
+  ".venv",
+  ".vscode",
+  "_build",
+  "buck-out",
+  "build",
+  "venv",
+]
+# Same as Black.
+indent-width = 2
+line-length = 120
+# Assume Python 3.12
+target-version = "py312"
+
+[tool.ruff.lint]
+ignore = []
+select = ["E4", "E7", "E9", "F"]
+# Allow fix for all enabled rules (when `--fix`) is provided.
+fixable = ["ALL"]
+unfixable = []
+# Allow unused variables when underscore-prefixed.
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.format]
+# Like Black, use double quotes for strings.
+quote-style = "double"
+# Like Black, indent with spaces, rather than tabs.
+indent-style = "space"
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+# Like Black, automatically detect the appropriate line ending.
+line-ending = "auto"
+# Enable auto-formatting of code examples in docstrings. Markdown,
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
+
+# Testing --------------------------------------------------------------------------------------------
+# pytest: https://docs.pytest.org/en/stable/
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = [
+  "apis/*/tests",
+  "packages/*/tests",
+  "packages/*/src/tests",
+  "jobs/*/tests",
+  "jobs/*/src/tests",
+]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+  "-v",
+  "--strict-markers",
+  "--strict-config",
+  "--cov-report=term-missing",
+  "--cov-report=html:htmlcov",
+  "--cov-branch",
+]
+markers = [
+  "unit: Unit tests",
+  "integration: Integration tests",
+  "async: Async tests",
+  "slow: Slow running tests",
+]
+
+# Coverage -------------------------------------------------------------------------------------------
+# coverage: https://coverage.readthedocs.io/en/stable/
+[tool.coverage.run]
+source = ["apis/*/src", "packages/*/src", "jobs/*/src"]
+omit = [
+  "apis/*/src/schemas/*",
+  "apis/*/src/enums/*",
+  "packages/*/src/schemas/*",
+  "packages/*/src/enums/*",
+  "jobs/*/src/schemas/*",
+  "jobs/*/src/enums/*",
+  "*/tests/*",
+  "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "def __repr__",
+  "if self.debug:",
+  "if settings.DEBUG",
+  "raise AssertionError",
+  "raise NotImplementedError",
+  "if 0:",
+  "if __name__ == .__main__.:",
+  "class .*\\bProtocol\\):",
+  "@(abc\\.)?abstractmethod",
+]
+show_missing = true
+skip_covered = false
+
+# Build System Configuration -------------------------------------------------------------------------
+# Hatch: https://hatch.pypa.io/latest/config/build/#build-system
+[build-system]
+build-backend = "hatchling.build"
+requires = ["hatchling"]

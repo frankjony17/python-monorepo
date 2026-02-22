@@ -1,0 +1,7 @@
+from common_api.api.v1 import healthcheck as healthcheck_v1
+from common_api.api.v1 import root as root_v1
+from fastapi import APIRouter
+
+api_router = APIRouter()
+api_router.include_router(healthcheck_v1.router, prefix="/healthcheck", tags=["Common"])
+api_router.include_router(root_v1.router, tags=["Common"])

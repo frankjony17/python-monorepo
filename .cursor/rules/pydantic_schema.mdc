@@ -1,0 +1,105 @@
+---
+description: Standardize how Pydantic schemas are written in this codebase
+globs: "*.py"
+alwaysApply: false
+---
+
+# Pydantic Schema Creation Guidelines
+
+These rules standardise how Pydantic schemas are written in this code-base. Cursor AI will enforce them when generating or refactoring code.
+
+## 1. Base Class
+
+- Always inherit from `common_schemas.base_schema.BaseSchema`.
+
+```python
+from common_schemas.base_schema import BaseSchema
+from pydantic import Field
+
+class ExampleSchema(BaseSchema):
+    name: str = Field(..., description="Entity name")
+```
+
+---
+
+## 2. Optional Values
+
+- Do **NOT** use `Optional[...]`; instead use the pipe syntax `type | None`.
+
+```python
+# ✅ correct
+description: str | None = Field(None, description="Optional description")
+
+# ❌ incorrect
+from typing import Optional
+description: Optional[str] = Field(None)
+```
+
+---
+
+## 3. Field Usage
+
+- Every attribute **must** use `Field(...)` (or `Field(None, ...)` etc.).
+- Provide a **description** and any other relevant validators (`min_length`, `regex`, `gt`, `example`, etc.).
+
+```python
+email: str = Field(
+    ...,
+    description="Valid e-mail address",
+    examples=["user@example.com"],
+)
+```
+
+---
+
+## 4. Validation Helpers
+
+Use built-in validators where applicable:
+
+- `min_length`, `max_length` for strings
+- `ge`, `le`, `gt`, `lt` for numbers
+- `regex` for patterns
+
+---
+
+## 5. Naming Conventions
+
+- Schema classes: **PascalCase** ending in `Schema`, `Params`, `Request`, or `Response`.
+- Field names: snake_case.
+
+---
+
+## 6. Imports
+
+Always import:
+
+```python
+from common_schemas.base_schema import BaseSchema
+from pydantic import Field
+```
+
+Add others (`datetime`, `Literal`, etc.) as needed.
+
+---
+
+## 7. Example Template
+
+```python
+from datetime import datetime
+from common_schemas.base_schema import BaseSchema
+from pydantic import Field
+from typing import Literal
+
+class CardholderFilterParams(BaseSchema):
+    """Filter parameters for listing cardholders."""
+
+    email: str | None = Field(None, description="Filter by email", example="user@example.com")
+    status: Literal["active", "inactive", "blocked"] | None = Field(
+        None,
+        description="Cardholder status filter",
+        example="active",
+    )
+    limit: int = Field(10, description="Max results (1-100)", ge=1, le=100)
+    created_from: datetime | None = Field(None, description="Created after this timestamp")
+    created_to: datetime | None = Field(None, description="Created before this timestamp")
+```

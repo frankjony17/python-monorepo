@@ -1,0 +1,7 @@
+"""
+{{MODULE_NAME}} API module.
+
+This module provides the {{MODULE_NAME}} API functionality.
+"""
+
+__version__ = "0.1.0"

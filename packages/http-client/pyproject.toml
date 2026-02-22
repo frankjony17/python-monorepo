@@ -1,0 +1,20 @@
+[project]
+name = "http-client"
+version = "0.1.0"
+description = "HTTPX-based client adapter with built-in retry logic, error handling, response validation, and standardized configuration for microservice communication."
+readme = "README.md"
+authors = [
+    { name = "Frank Ricardo Ramirez", email = "frankjony17@gmail.com" }
+]
+
+requires-python = ">=3.12"
+dependencies = [
+  "errors",
+  "decorators",
+  "httpx>=0.28.1",
+]
+
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -1,0 +1,10 @@
+# TODO: Add your service dependencies here
+# from {{MODULE_NAME}}.your_module.service import YourService
+
+
+# TODO: Implement your service dependencies
+# def get_your_service(async_session: AsyncSessionDependency) -> YourService:
+#   return YourService(async_session)
+
+
+# YourServiceDependency = Annotated[YourService, Depends(get_your_service)]

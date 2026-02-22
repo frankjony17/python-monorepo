@@ -1,0 +1,194 @@
+---
+description: Create a new API integration in the integrations package
+alwaysApply: true
+---
+
+# Integration Creation Pattern
+
+When creating a new API integration, follow this established pattern in `packages/integrations/src/integrations`.
+
+## Required Files and Updates
+
+### 1. Create API Class File
+
+Create `packages/integrations/src/integrations/apis/{service_name}_api.py`:
+
+```python
+"""
+{Service} integration for interacting with the {service} service.
+"""
+
+from integrations.integration_base import BaseIntegration
+# Import relevant schemas from pydantic_schemas if needed
+
+
+class {Service}API(BaseIntegration):
+    """API for interacting with the {service} service."""
+
+    async def method_name(self, param1: str) -> ReturnType:
+        """Description of the method."""
+        response = await self.http.request(
+            method="GET",  # or POST, PUT, DELETE
+            path="/api/v1/endpoint/",
+            params={"param": param1},  # for GET requests
+            json=data.model_dump(),    # for POST/PUT requests
+        )
+
+        return ResponseSchema.parse(response)  # if using schemas
+```
+
+### 2. Update Integration Factory
+
+Add to `packages/integrations/src/integrations/integration_factory.py`:
+
+```python
+# Add import at the top
+from integrations.apis import {Service}API
+
+# Add to _integrations dict
+_integrations: dict[str, dict[str, Any]] = {
+    # ... existing integrations
+    "{service}": {"api_class": {Service}API, "base_url": gs.{service}_api.url},
+}
+
+# Add overload method
+@classmethod
+@overload
+def create(
+    cls,
+    type: Literal[IntegrationTypeEnum.{SERVICE}],
+    default_headers: dict[str, str] = gs.http.basic_headers,
+    task: str = "unknown",
+) -> {Service}API: ...
+
+# Update return type annotation in main create method
+) -> AccountAPI | BenefitAPI | ClientAPI | CommunicationAPI | KnowYourCustomerAPI | {Service}API:
+```
+
+### 3. Update Enums
+
+Add to `packages/integrations/src/integrations/enums.py`:
+
+```python
+class IntegrationTypeEnum(Enum):
+    # ... existing enums
+    {SERVICE} = "{service}"
+```
+
+### 4. Update APIs **init**.py
+
+Add to `packages/integrations/src/integrations/apis/__init__.py`:
+
+```python
+from .{service_name}_api import {Service}API
+
+__all__ = [
+    # ... existing exports
+    "{Service}API",
+]
+```
+
+### 5. Update Main **init**.py
+
+Add to `packages/integrations/src/integrations/__init__.py`:
+
+```python
+from .apis import {Service}API
+from .enums import IntegrationTypeEnum
+
+__all__ = [
+    # ... existing exports
+    "{Service}API",
+    "IntegrationTypeEnum",
+]
+```
+
+### 6. Add Service Configuration
+
+Add to `packages/config/src/config/integrations.py`:
+
+```python
+class {Service}CoreSettings(BaseServiceSettings):
+    """{Service} service integration settings."""
+
+    host: str = Field(default="localhost", validation_alias="{SERVICE}_HOST", validate_default=True)
+    port: int = Field(default=8000, validation_alias="{SERVICE}_PORT")
+```
+
+### 7. Update Settings
+
+Add to `packages/config/src/config/settings.py`:
+
+```python
+# Add import at the top
+from config.integrations import (
+    # ... existing imports
+    {Service}CoreSettings,
+)
+
+# Add to Settings class
+class Settings(BaseModel):
+    # ... existing settings
+    {service}_api: {Service}CoreSettings = {Service}CoreSettings()
+
+    # Update AppSettings initialization
+    app: AppSettings = AppSettings(
+        # ... existing URLs
+        {service}_url={service}_api.url,
+    )
+```
+
+### 8. Add Environment Variables
+
+Add to `.sample.env`:
+
+```bash
+# ------- {Service} Core -------
+{SERVICE}_HOST='{service}-api-core'
+{SERVICE}_PORT=8000
+```
+
+## Naming Conventions
+
+- **Service Name**: Use PascalCase for the service name (e.g., "Authorization" → "AuthorizationAPI")
+- **File Name**: Use snake_case with `_api.py` suffix (e.g., "authorization_api.py")
+- **Enum Value**: Use lowercase (e.g., "authorization")
+- **Enum Constant**: Use UPPERCASE (e.g., "AUTHORIZATION")
+- **Config Class**: Use PascalCase with "CoreSettings" suffix (e.g., "AuthorizationCoreSettings")
+- **Environment Variables**: Use UPPERCASE with underscore (e.g., "AUTHORIZATION_HOST", "AUTHORIZATION_PORT")
+
+## Configuration Requirements
+
+Each new integration must have:
+
+1. **Service Settings Class** in `integrations.py`
+2. **Settings Registration** in `settings.py`
+3. **Environment Variables** in `.sample.env`
+4. **Default Port Assignment** (avoid conflicts with existing services)
+
+## Usage Pattern
+
+The integration should be used via the factory:
+
+```python
+from integrations import IntegrationFactory, IntegrationTypeEnum
+
+api = IntegrationFactory.create(IntegrationTypeEnum.{SERVICE})
+result = await api.method_name("param")
+```
+
+## Schema Integration
+
+If the integration uses Pydantic schemas:
+
+1. Create schemas in `packages/pydantic-schemas/src/pydantic_schemas/{service}/`
+2. Import and use them in the API class
+3. Use `model_validate()` or `.parse()` for response parsing
+
+## Error Handling
+
+Follow the established error handling pattern:
+
+- Use `@error_handler` decorator for methods
+- Import and use appropriate HTTP error classes
+- Log errors with context using `log_error()`

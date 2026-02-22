@@ -1,0 +1,13 @@
+---
+globs: README.md
+alwaysApply: false
+---
+
+# README.md Documentation
+
+- The README.md **must start** with a heading `# <package-name>` as the very first content line.
+- Immediately after, include a short description of the package—resume summary based on its content.
+- The description **must not** include any code examples or code blocks.
+- No line in README.md shall exceed **100 characters**; wrap text appropriately.
+- Do not include other headings or sections before the description.
+- Avoid this rule for the README.md file in the root of the project.

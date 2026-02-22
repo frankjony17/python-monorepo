@@ -1,0 +1,19 @@
+[project]
+name = "common-schemas"
+version = "0.1.0"
+description = "Foundational Pydantic schemas, enhanced enums, and validators for consistent data modeling across monorepo domains."
+readme = "README.md"
+authors = [
+    { name = "Frank Ricardo Ramirez", email = "frankjony17@gmail.com" }
+]
+
+requires-python = ">=3.12"
+
+dependencies = [
+    "pydantic>=2.11.7",
+    "typing-extensions>=4.14.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

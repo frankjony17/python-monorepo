@@ -1,0 +1,20 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "njpwerner.autodoc",
+    "mgesbert.python-path",
+    "ericsia.pythonsnippets3",
+    "cweijan.vscode-database-client2",
+    "mikestead.dotenv",
+    "janisdd.vscode-edit-csv",
+    "irongeek.vscode-env",
+    "bungcip.better-toml",
+    "davidanson.vscode-markdownlint",
+    "charliermarsh.ruff",
+    "redhat.vscode-yaml",
+    "streetsidesoftware.code-spell-checker-cspell-bundled-dictionaries",
+    "astral-sh.ty",
+    "ms-azuretools.vscode-docker",
+    "ms-vscode.makefile-tools"
+  ]
+}

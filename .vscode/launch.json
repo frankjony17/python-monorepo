@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Communication API",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["apis.communication-api.src.communication_api.server:app", "--port=8008", "--reload"],
+      "jinja": true
+    },
+    {
+      "name": "Documents Api API",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["apis.documents-api.src.documents_api.server:app", "--port=8018", "--reload"],
+      "jinja": true
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+---
+description: This is a Python monorepo for a fintech/payments backend system with multiple APIs, background jobs, and shared packages. The project uses modern Python tooling including FastAPI, Pydantic, and uv for package management
+alwaysApply: true
+---
+
+# Python Monorepo - Cursor AI Rules
+
+## Project Overview
+
+This is a Python monorepo for a fintech/payments backend system with multiple APIs, background jobs, and shared packages. The project uses modern Python tooling including FastAPI, Pydantic, and uv for package management.
+
+## Architecture
+
+- **APIs**: FastAPI-based microservices (card-api, crm-api, etc.)
+- **Jobs**: Background processing services (crm-job, orchestration-job, etc.)
+- **Packages**: Shared libraries for common functionality
+- **Package Manager**: uv (not pip/poetry)
+
+## Special Commands
+
+### Module Creation Command
+
+When the user writes: `new module 'module_name'`
+
+**Actions to take:**
+
+1. **Determine Location**: Based on the current file context or user's working directory:
+
+   - If in `apis/*/` → create in `apis/[api-name]/src/[api-name]/modules/`
+   - If in `jobs/*/` → create in `jobs/[job-name]/src/[job-name]/modules/`
+   - If in `packages/*/` → create in `packages/[package-name]/src/[package-name]/`
+   - If in project root → ask user to specify location
+
+2. **Create Module Structure**:
+
+   ```bash
+   module_name/
+   ├── __init__.py
+   └── [module_name].py (optional main module file)
+   ```
+
+3. **Python Naming Conventions**:
+
+   - Convert module name to snake_case
+   - Remove spaces and special characters
+   - Use lowercase with underscores
+   - Examples:
+     - "User Management" → "user_management"
+     - "Payment Processing" → "payment_processing"
+     - "KYC Verification" → "kyc_verification"
+
+4. \***\*init**.py Template\*\*:
+
+   ```python
+   """
+   [Module Name] module.
+
+   This module provides [brief description based on module name].
+   """
+
+   # Import main classes/functions here when they exist
+   # from .module_name import ClassName, function_name
+
+   __all__ = [
+       # List public interface here
+   ]
+   ```
+
+5. **Update Parent **init**.py**: Add the new module to the parent package's `__init__.py` file
+
+## Coding Standards
+
+### Python Style
+
+- Use Python 3.11+ features
+- Follow PEP 8 with line length of 88 characters (Black formatting)
+- Use type hints consistently
+- Prefer dataclasses or Pydantic models over plain dictionaries
+- Use f-strings for string formatting
+
+### Project Structure
+
+- Keep APIs in `apis/` directory
+- Keep background jobs in `jobs/` directory
+- Keep shared packages in `packages/` directory
+- Each component has its own `pyproject.toml`
+- Use `src/` layout for packages
+
+### Import Organization
+
+- Group imports: standard library, third-party, local imports
+- Use absolute imports for cross-package dependencies
+- Import from `src/` directories when working with packages
+
+## FastAPI Best Practices
+
+### API Structure
+
+- Use APIRouter for organizing endpoints
+- Keep endpoints in `api/api_v1/endpoints/` structure
+- Implement proper response models and status codes
+- Use dependency injection for common parameters
+- Include comprehensive error handling
+
+### Response Patterns
+
+- Use the `additional_responses.py` module for consistent API responses
+- Implement proper HTTP status codes
+- Use Pydantic models for request/response validation
+- Include health check endpoints
+
+### Dependencies
+
+- Use header and query parameter utilities from `common-api`
+- Implement proper authentication/authorization
+- Use the error handling from `errors` package
+
+## Shared Packages Usage
+
+### Common Schemas (`common-schemas`)
+
+- Use base classes: `BaseEnum`, `BaseSchema`
+- Organize schemas by domain (account, authorization, client, kyc)
+- Use proper validation with Pydantic validators
+- Keep enums in dedicated enum modules
+
+### Configuration (`config`)
+
+- Use the settings system for environment configuration
+- Implement proper logging with the logger utilities
+- Use tracing for observability
+- Follow the base configuration patterns
+
+### Error Handling (`errors`)
+
+- Use custom HTTP errors from `http_errors.py`
+- Implement proper error schemas with problem details
+- Use the error handler for consistent error responses
+
+### Decorators (`decorators`)
+
+- Use retry decorators for resilient operations
+- Implement logging decorators for observability
+- Use timing decorators for performance monitoring
+- Follow the composite decorator pattern
+
+### Database (`database`)
+
+- Use proper database connection patterns
+- Implement proper transaction handling
+- Use the database utilities from the package
+
+### HTTP Client (`http-client`)
+
+- Use the adapter pattern for external API calls
+- Implement proper request/response handling
+- Use the enums for HTTP methods and status codes
+
+### Integrations (`integrations`)
+
+- Use the integration factory for creating API clients
+- Implement proper API abstractions
+- Use the integration base class for consistency
+
+### Issuer Gateway (`issuer-gateway`)
+
+- Use the factory pattern for different issuers
+- Implement proper card and cardholder management
+- Use the base classes for consistent interfaces
+- Follow the modular approach for different providers
+
+## Development Practices
+
+### Package Management
+
+- Use `uv` for dependency management, not pip or poetry
+- Run `uv sync` to install dependencies
+- Use `uv add` to add new dependencies
+- Keep `uv.lock` file committed
+
+### Testing
+
+- Write tests for all new functionality
+- Use pytest for testing framework
+- Place tests in `tests/` directories
+- Use proper test fixtures and mocking
+
+### Code Quality
+
+- Use type hints throughout the codebase
+- Implement proper error handling
+- Use logging appropriately
+- Follow the existing patterns in the codebase
+
+## Common Patterns
+
+### API Endpoints
+
+```python
+from fastapi import APIRouter, Depends, HTTPException
+from common_api.parameters.header_params import HeaderParams
+from common_schemas.schemas.response import ResponseSchema
+
+router = APIRouter()
+
+@router.get("/example", response_model=ResponseSchema)
+async def example_endpoint(
+    header_params: HeaderParams = Depends(),
+):
+    # Implementation
+    pass
+```
+
+### Error Handling
+
+```python
+from errors.http_errors import BadRequestError, NotFoundError
+
+if not item:
+    raise NotFoundError("Item not found")
+```
+
+### Configuration
+
+```python
+from config.settings import get_settings
+
+settings = get_settings()
+```
+
+### Integration Usage
+
+```python
+from integrations.integration_factory import IntegrationFactory
+
+client = IntegrationFactory.create_client("api_name")
+```
+
+## File Naming
+
+- Use snake_case for all Python files
+- Use descriptive names that indicate purpose
+- Keep module names short but clear
+- Use `__init__.py` files for proper package structure
+
+## Documentation
+
+- Use docstrings for all public functions and classes
+- Include type hints in function signatures
+- Document complex business logic
+- Keep README files updated for each component
+
+## When Adding New Features
+
+1. Determine if it belongs in APIs, jobs, or shared packages
+2. Use existing patterns and shared utilities
+3. Add proper error handling and logging
+4. Include appropriate tests
+5. Update documentation as needed
+6. Consider if functionality should be extracted to a shared package
+
+## Dependencies
+
+- Prefer using existing shared packages over adding new dependencies
+- When adding new dependencies, consider if they should be in shared packages
+- Keep dependencies minimal and well-justified
+- Use specific version constraints in pyproject.toml
+
+## Module Creation Examples
+
+### Creating a new API module
+
+User input: `new module 'Payment Processing'`
+Result: Creates `apis/[current-api]/src/[api-name]/modules/payment_processing/` with proper structure
+
+### Creating a new job module
+
+User input: `new module 'Data Sync'`
+Result: Creates `jobs/[current-job]/src/[job-name]/modules/data_sync/` with proper structure
+
+### Creating a new shared package module
+
+User input: `new module 'Validation Utils'`
+Result: Creates `packages/[current-package]/src/[package-name]/validation_utils/` with proper structure

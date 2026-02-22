@@ -1,0 +1,26 @@
+[project]
+name = "cli"
+version = "0.1.0"
+description = "Developer CLI to manage the project"
+requires-python = ">=3.12"
+dependencies = [
+    "typer>=0.19.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.1",
+    "pytest-asyncio>=1.1.0",
+    "pytest-cov>=6.2.1",
+]
+lint = [
+    "ruff>=0.12.10",
+    "ty>=0.0.1a19",
+]
+
+[project.scripts]
+cli = "cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

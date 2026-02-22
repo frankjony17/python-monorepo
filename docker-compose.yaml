@@ -1,0 +1,79 @@
+x-logging-template: &logging_template
+  driver: "json-file"
+  options:
+    max-size: ${LOG_MAX_SIZE}
+    max-file: ${LOG_MAX_FILE}
+
+services:
+  dapr-placement:
+    image: "daprio/placement:1.15.1"
+    command: "./placement --port ${DAPR_PLACEMENT_PORT:-9100}"
+    ports:
+      - "${DAPR_PLACEMENT_PORT:-9100}:${DAPR_PLACEMENT_PORT:-9100}"
+    env_file:
+      - .env
+
+  dapr-scheduler:
+    image: "daprio/scheduler:1.15.1"
+    command: "./scheduler --port ${DAPR_SCHEDULER_PORT:-9101} --etcd-data-dir /data"
+    ports:
+      - "${DAPR_SCHEDULER_PORT:-9101}:${DAPR_SCHEDULER_PORT:-9101}"
+    user: root
+    volumes:
+      - dapr_etcd_data:/data/
+    env_file:
+      - .env
+
+  communication-api:
+    container_name: communication_api
+    image: "communication-api:latest"
+    restart: unless-stopped
+    ports:
+      - "${COMMUNICATION_PORT:-8022}:${COMMUNICATION_PORT:-8022}"
+    volumes:
+      - /app/.venv
+    logging: *logging_template
+    env_file:
+      - .env
+    environment:
+      - APP_PORT=${COMMUNICATION_PORT:-8022}
+    build:
+      context: .
+      dockerfile: ./apis/communication-api/Dockerfile
+      args:
+        - ENVIRONMENT=development
+      ssh:
+        - default
+
+  documents-api:
+    container_name: documents_api
+    image: "documents-api:latest"
+    restart: unless-stopped
+    ports:
+      - "${DOCUMENTS_API_PORT:-8000}:${DOCUMENTS_API_PORT:-8000}"
+    volumes:
+      - /app/.venv
+    logging: *logging_template
+    env_file:
+      - apis/documents-api/.env
+      - .env
+    environment:
+      - APP_PORT=${DOCUMENTS_API_PORT:-8000}
+      - DAPR_SCHEDULER_HOST=${DAPR_SCHEDULER_HOST}
+    build:
+      context: .
+      dockerfile: ./apis/documents-api/Dockerfile
+      args:
+        - ENVIRONMENT=local
+      ssh:
+        - default
+
+  # KEEP-ME: Do not remove this comment. It is used to add new services automatically.
+
+volumes:
+  dapr_etcd_data:
+
+networks:
+  default:
+    name: personal_network
+    external: true
